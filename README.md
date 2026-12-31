@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # MiniCLIP
 
 A small CLIP-style image–text model in PyTorch, with training, ablations,
@@ -310,3 +311,7 @@ OpenCLIP:
   note={https://github.com/mlfoundations/open_clip}
 }
 ```
+=======
+# miniclip-pytorch
+A PyTorch implementation of CLIP featuring custom Vision Transformer and text encoders, contrastive image-text learning, pretrained backbone integration, zero-shot evaluation, LiT transfer learning, ablation studies, and deployment support through ONNX, Docker, and FastAPI.
+>>>>>>> origin/main
