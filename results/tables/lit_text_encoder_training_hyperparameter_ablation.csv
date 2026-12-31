@@ -1,0 +1,14 @@
+experiment,group,status,seed,text.max_drop_path,text.num_layers,text.dim_emb,text.num_heads,weight_decay,learning_rate,epochs,best_epoch,best_val_rsum,final_val_rsum,last10_mean_rsum,final_r1_i2t,final_r5_i2t,final_r10_i2t,final_r1_t2i,final_r5_t2i,final_r10_t2i,run_dir
+lr_001,learning_rate_6_layers,superseded,100,0.1,6,192,3,0.05,2.50E-04,30,30,313.3,313.3,310.66,32.25,64.3,74.95,24.71,52.54,64.52,lit_train.lr_2.5e-4\20261211_135608_17916420
+lr_002,learning_rate_6_layers,tuning,100,0.1,6,192,3,0.05,5.00E-04,30,30,314.3,314.3,311.66,33.33,63.81,75.25,25.36,52.35,64.24,lit_train.lr_5e-4\20261211_135635_17916422
+lr_003,learning_rate_6_layers,tuning,101,0.1,6,192,3,0.05,5.00E-04,30,30,307.8,307.8,304.48,33.14,61.44,75.35,24.46,50.69,62.72,lit_train.lr_5e-4_train.epochs_30_seed_101\20261214_053814_18006926
+lr_004,learning_rate_6_layers,tuning,102,0.1,6,192,3,0.05,5.00E-04,30,28,309.9,309.8,307.43,33.63,62.52,73.67,24.48,51.72,63.81,lit_train.lr_5e-4_train.epochs_30_seed_102\20261214_053811_18006927
+lr_005,learning_rate_6_layers,superseded,100,0.1,6,192,3,0.05,1.00E-03,30,27,307.6,307.1,305.39,33.53,62.52,72.39,23.98,51.44,63.23,lit_train.lr_1e-3\20261211_135710_17916424
+,,,,,,,,,,,,,,,,,,,,,
+lr_006,learning_rate_12_layers,superseded,100,0.1,12,192,3,0.05,1.25E-04,30,28,300.8,300.5,297.35,34.02,60.45,71.3,23.08,49.84,61.79,lit_train.lr_1.25e-4_train.epochs_30_model.text.num_layers_12\20261220_175511_18256583
+lr_007,learning_rate_12_layers,superseded,100,0.1,12,192,3,0.05,2.50E-04,30,30,307.2,307.2,304.26,33.14,61.44,73.87,24.02,51.54,63.23,lit_train.lr_2.5e-4_train.epochs_30_model.text.num_layers_12\20261220_175801_18256584
+lr_008,learning_rate_12_layers,superseded,100,0.1,12,192,3,0.05,5.00E-04,30,29,304.6,304.3,301.67,31.46,61.14,72.49,24.16,52.05,62.98,lit_train.lr_5e-4_train.epochs_30_model.text.num_layers_12_seed_100\20261214_190501_18021882
+lr_009,learning_rate_12_layers,superseded,100,0.1,12,192,3,0.05,1.00E-03,30,29,297.2,296.9,293.85,32.25,59.17,71.4,22.88,50.1,61.08,lit_train.lr_1e-3_train.epochs_30_model.text.num_layers_12\20261220_180413_18256585
+,,,,,,,,,,,,,,,,,,,,,
+drop_001,drop_path_12_layers,superseded,100,0.1,12,192,3,0.05,5.00E-04,30,29,304.6,304.3,301.67,31.46,61.14,72.49,24.16,52.05,62.98,lit_train.lr_5e-4_train.epochs_30_model.text.num_layers_12_seed_100\20261214_190501_18021882
+drop_002,drop_path_12_layers,superseded,100,0.2,12,192,3,0.05,5.00E-04,30,29,300,299.7,297.49,30.97,60.36,71.7,23.73,50.63,62.33,lit_train.lr_5e-4_train.epochs_30_model.text.num_layers_12_model.text.max_drop_path_0.2_seed_100\20261221_060948_18269727

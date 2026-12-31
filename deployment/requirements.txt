@@ -1,0 +1,9 @@
+# torch and torchvision are installed separately in the Dockerfile (CPU build).
+fastapi
+uvicorn[standard]
+python-multipart
+omegaconf
+open_clip_torch
+pandas
+pillow
+transformers

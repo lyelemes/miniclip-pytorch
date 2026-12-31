@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MiniCLIP</title>
+<style>
+  :root { --ink:#2B2D42; --muted:#6b6e85; --line:#e3e4ec; --bg:#f7f7fa; --card:#fff; --accent:#1f7a70; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--ink); }
+  main { max-width:760px; margin:0 auto; padding:40px 20px; }
+  h1 { margin:0 0 4px; font-size:2rem; }
+  p.sub { margin:0 0 28px; color:var(--muted); }
+  nav { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
+  button { font:inherit; cursor:pointer; border-radius:8px; padding:10px 16px; border:1px solid var(--line); background:var(--card); color:var(--ink); }
+  nav button[aria-selected="true"], button.go { background:var(--accent); border-color:var(--accent); color:#fff; }
+  button:disabled { opacity:.5; cursor:not-allowed; }
+  form, #results { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:20px; }
+  label { display:block; font-weight:600; margin-bottom:6px; }
+  input { font:inherit; width:100%; padding:10px; border:1px solid var(--line); border-radius:8px; margin-bottom:16px; }
+  [hidden] { display:none !important; }
+  #preview { max-width:100%; max-height:280px; border-radius:8px; display:block; margin-bottom:16px; }
+  #results { margin-top:16px; }
+  .row { margin-bottom:14px; }
+  .row header { display:flex; justify-content:space-between; gap:12px; }
+  .score { color:var(--muted); font-variant-numeric:tabular-nums; }
+  .bar { height:6px; background:var(--line); border-radius:3px; margin-top:6px; }
+  .bar span { display:block; height:100%; background:var(--accent); border-radius:3px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:12px; }
+  figure { margin:0; }
+  figure img { width:100%; aspect-ratio:1; object-fit:cover; border-radius:8px; }
+  figcaption { font-size:.85rem; color:var(--muted); overflow-wrap:anywhere; }
+  .error { color:#b3261e; }
+  footer { margin-top:20px; font-size:.85rem; color:var(--muted); }
+  a { color:var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <h1>MiniCLIP</h1>
+  <p class="sub">Classify images and search between images and text.</p>
+
+  <nav role="tablist">
+    <button type="button" role="tab" data-task="classify">Classify</button>
+    <button type="button" role="tab" data-task="image2text">Image → Text</button>
+    <button type="button" role="tab" data-task="text2image">Text → Image</button>
+  </nav>
+
+  <form id="form">
+    <div id="f-file">
+      <label for="file">Image</label>
+      <input type="file" id="file" accept="image/*">
+      <img id="preview" alt="Selected image" hidden>
+    </div>
+    <div id="f-classes">
+      <label for="classes">Classes, separated by commas</label>
+      <input type="text" id="classes" value="dog, cat, car">
+    </div>
+    <div id="f-text">
+      <label for="text">Description</label>
+      <input type="text" id="text" placeholder="a dog running in the snow">
+    </div>
+    <button class="go" id="go">Run</button>
+  </form>
+
+  <section id="results" aria-live="polite" hidden></section>
+  <footer>Scores are cosine similarities, not probabilities. <a href="/docs">API docs</a></footer>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+let task = "classify";
+let health = {};
+
+function show(name) {
+  task = name;
+  document.querySelectorAll("nav button").forEach(b =>
+    b.setAttribute("aria-selected", b.dataset.task === name));
+  $("f-file").hidden = name === "text2image";
+  $("f-classes").hidden = name !== "classify";
+  $("f-text").hidden = name !== "text2image";
+  $("results").hidden = true;
+}
+
+function el(tag, text, cls) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;  // never innerHTML with user text
+  if (cls) node.className = cls;
+  return node;
+}
+
+function message(text, cls) {
+  $("results").replaceChildren(el("p", text, cls));
+  $("results").hidden = false;
+}
+
+function render(items) {
+  if (task === "text2image") {
+    const grid = el("div", undefined, "grid");
+    for (const r of items) {
+      const fig = el("figure");
+      const img = el("img");
+      img.src = "/images/" + encodeURIComponent(r.item);
+      img.alt = r.item;
+      fig.append(img, el("figcaption", `${r.item} · ${r.similarity.toFixed(3)}`));
+      grid.append(fig);
+    }
+    $("results").replaceChildren(grid);
+  } else {
+    const rows = items.map(r => {
+      const row = el("div", undefined, "row");
+      const head = el("header");
+      head.append(el("span", r.item), el("span", r.similarity.toFixed(3), "score"));
+      const bar = el("div", undefined, "bar");
+      const fill = el("span");
+      fill.style.width = Math.max(0, Math.min(1, r.similarity)) * 100 + "%";
+      bar.append(fill);
+      row.append(head, bar);
+      return row;
+    });
+    $("results").replaceChildren(...rows);
+  }
+  $("results").hidden = false;
+}
+
+document.querySelectorAll("nav button").forEach(b =>
+  b.addEventListener("click", () => show(b.dataset.task)));
+
+$("file").addEventListener("change", () => {
+  const f = $("file").files[0];
+  $("preview").hidden = !f;
+  if (f) $("preview").src = URL.createObjectURL(f);
+  $("results").hidden = true;
+});
+
+$("form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const data = new FormData();
+  if (task === "text2image") {
+    if (!$("text").value.trim()) return message("Type a description first.", "error");
+    data.append("text", $("text").value.trim());
+  } else {
+    if (!$("file").files[0]) return message("Choose an image first.", "error");
+    data.append("file", $("file").files[0]);
+    if (task === "classify") data.append("classes", $("classes").value);
+  }
+  $("go").disabled = true;
+  message("Running…");
+  try {
+    const res = await fetch("/" + task, { method: "POST", body: data });
+    const body = await res.json();
+    if (!res.ok) throw new Error(typeof body.detail === "string" ? body.detail : "Request failed.");
+    render(body.results);
+  } catch (err) {
+    message(err.message, "error");
+  } finally {
+    $("go").disabled = false;
+  }
+});
+
+// Disable tabs whose cache is not loaded.
+fetch("/health").then(r => r.json()).then(h => {
+  const need = { image2text: h.caption_cache, text2image: h.image_cache };
+  for (const [name, ok] of Object.entries(need)) {
+    const b = document.querySelector(`[data-task="${name}"]`);
+    b.disabled = !ok;
+    if (!ok) b.title = "Cache not loaded";
+  }
+});
+show("classify");
+</script>
+</body>
+</html>

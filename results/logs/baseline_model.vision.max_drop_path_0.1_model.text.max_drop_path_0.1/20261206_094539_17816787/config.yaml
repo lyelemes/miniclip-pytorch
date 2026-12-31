@@ -1,0 +1,60 @@
+seed: 100
+data:
+  img_dir: datasets/data_flickr30k/Flicker30k_Dataset
+  captions_path: datasets/data_flickr30k/Flickr30k.token.txt
+  train_split_path: datasets/data_flickr30k/Flickr_30k.trainImages.txt
+  val_split_path: datasets/data_flickr30k/Flickr_30k.valImages.txt
+  test_split_path: datasets/data_flickr30k/Flickr_30k.testImages.txt
+  crop_scale:
+  - 0.5
+  - 1.0
+  color_jitter: 0.0
+  input_size: 224
+  in_channels: 3
+  mean:
+  - 0.48145466
+  - 0.4578275
+  - 0.40821073
+  std:
+  - 0.26862954
+  - 0.26130258
+  - 0.27577711
+  batch_size: 256
+  num_workers: 8
+model:
+  dim_proj: 192
+  vision:
+    patch_size: 16
+    num_layers: 12
+    num_heads: 3
+    dim_emb: 192
+    mlp_ratio: 4.0
+    qkv_bias: true
+    attn_dropout: 0.0
+    proj_dropout: 0.0
+    max_drop_path: 0.1
+  text:
+    vocab_size: 49408
+    context_length: 32
+    num_layers: 6
+    num_heads: 3
+    dim_emb: 192
+    mlp_ratio: 4.0
+    qkv_bias: true
+    attn_dropout: 0.0
+    proj_dropout: 0.0
+    max_drop_path: 0.1
+train:
+  amp: bf16
+  epochs: 100
+  warmup_epochs: 5
+  lr: 0.00025
+  logit_scale_lr: 0.01
+  min_lr: 1.0e-06
+  betas:
+  - 0.9
+  - 0.98
+  weight_decay: 0.05
+  eps: 1.0e-06
+  val_check_interval: 1
+  grad_clip: 1.0

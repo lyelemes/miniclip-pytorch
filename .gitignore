@@ -1,0 +1,26 @@
+# Model checkpoints and deployment caches
+serve/
+checkpoints/
+
+# Datasets
+datasets/
+
+# Python generated files
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Environment variables and secrets
+.env
+.env.*
+
+# IDE and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

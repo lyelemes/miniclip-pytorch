@@ -1,0 +1,13 @@
+# Training and evaluation
+torch
+torchvision
+omegaconf
+open_clip_torch
+transformers
+pandas
+pillow
+numpy
+matplotlib
+tensorboard
+filelock
+huggingface_hub
